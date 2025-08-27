@@ -356,6 +356,11 @@ bool ObjectMonitor::enter(JavaThread* current) {
   }
 
   assert(owner_raw() != current, "invariant");
+#ifdef X86
+  if (UseMFENCE) {
+    __asm__ __volatile__ ("mfence\n");
+  }
+#endif
   assert(_succ != current, "invariant");
   assert(!SafepointSynchronize::is_at_safepoint(), "invariant");
   assert(current->thread_state() != _thread_blocked, "invariant");
@@ -707,6 +712,11 @@ void ObjectMonitor::EnterI(JavaThread* current) {
   }
 
   // The Spin failed -- Enqueue and park the thread ...
+#ifdef X86
+  if (UseMFENCE) {
+    __asm__ __volatile__ ("mfence\n");
+  }
+#endif
   assert(_succ != current, "invariant");
   assert(owner_raw() != current, "invariant");
   assert(_Responsible != current, "invariant");

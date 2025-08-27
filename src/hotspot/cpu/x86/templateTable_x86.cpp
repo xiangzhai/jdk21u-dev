@@ -371,6 +371,9 @@ void TemplateTable::ldc(LdcType type) {
 
   // get type
   __ movzbl(rdx, Address(rax, rbx, Address::times_1, tags_offset));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 
   // unresolved class - get the resolved class
   __ cmpl(rdx, JVM_CONSTANT_UnresolvedClass);
@@ -2599,6 +2602,10 @@ void TemplateTable::_return(TosState state) {
     __ bind(no_safepoint);
   }
 
+  if (UseMFENCE && _desc->bytecode() == Bytecodes::_return) {
+    __ mfence();
+  }
+
   // Narrow result if state is itos but result type is smaller.
   // Need to narrow in the return bytecode rather than in generate_return_entry
   // since compiled code callers expect the result to already be narrowed.
@@ -2733,6 +2740,9 @@ void TemplateTable::load_invokedynamic_entry(Register method) {
 
   __ load_resolved_indy_entry(cache, index);
   __ movptr(method, Address(cache, in_bytes(ResolvedIndyEntry::method_offset())));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 
   // Compare the method to zero
   __ testptr(method, method);
@@ -2747,6 +2757,9 @@ void TemplateTable::load_invokedynamic_entry(Register method) {
   // Update registers with resolved info
   __ load_resolved_indy_entry(cache, index);
   __ movptr(method, Address(cache, in_bytes(ResolvedIndyEntry::method_offset())));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 
 #ifdef ASSERT
   __ testptr(method, method);
@@ -3009,6 +3022,9 @@ void TemplateTable::getfield_or_static(int byte_no, bool is_static, RewriteContr
   // [jk] not needed currently
   // volatile_barrier(Assembler::Membar_mask_bits(Assembler::LoadLoad |
   //                                              Assembler::LoadStore));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 }
 
 void TemplateTable::getfield(int byte_no) {
@@ -3126,6 +3142,9 @@ void TemplateTable::putfield_or_static(int byte_no, bool is_static, RewriteContr
   // [jk] not needed currently
   // volatile_barrier(Assembler::Membar_mask_bits(Assembler::LoadStore |
   //                                              Assembler::StoreStore));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 
   Label notVolatile, Done;
   __ movl(rdx, flags);
@@ -3394,6 +3413,10 @@ void TemplateTable::fast_storefield(TosState state) {
   // access constant pool cache
   __ get_cache_and_index_at_bcp(rcx, rbx, 1);
 
+  if (UseMFENCE) {
+    __ mfence();
+  }
+
   // test for volatile with rdx but rdx is tos register for lputfield.
   __ movl(rdx, Address(rcx, rbx, Address::times_ptr,
                        in_bytes(base +
@@ -3406,6 +3429,9 @@ void TemplateTable::fast_storefield(TosState state) {
   // [jk] not needed currently
   // volatile_barrier(Assembler::Membar_mask_bits(Assembler::LoadStore |
   //                                              Assembler::StoreStore));
+  if (UseMFENCE) {
+    __ mfence();
+  }
 
   Label notVolatile, Done;
   __ shrl(rdx, ConstantPoolCacheEntry::is_volatile_shift);
@@ -3499,6 +3525,11 @@ void TemplateTable::fast_accessfield(TosState state) {
 
   // access constant pool cache
   __ get_cache_and_index_at_bcp(rcx, rbx, 1);
+
+  if (UseMFENCE) {
+    __ mfence();
+  }
+
   // replace index with field offset from cache entry
   // [jk] not needed currently
   // __ movl(rdx, Address(rcx, rbx, Address::times_8,
@@ -4098,6 +4129,9 @@ void TemplateTable::_new() {
 
   // continue
   __ bind(done);
+  if (UseMFENCE) {
+    __ mfence();
+  }
 }
 
 void TemplateTable::newarray() {
@@ -4106,6 +4140,9 @@ void TemplateTable::newarray() {
   __ load_unsigned_byte(rarg1, at_bcp(1));
   call_VM(rax, CAST_FROM_FN_PTR(address, InterpreterRuntime::newarray),
           rarg1, rax);
+  if (UseMFENCE) {
+    __ mfence();
+  }
 }
 
 void TemplateTable::anewarray() {
@@ -4118,6 +4155,9 @@ void TemplateTable::anewarray() {
   __ get_constant_pool(rarg1);
   call_VM(rax, CAST_FROM_FN_PTR(address, InterpreterRuntime::anewarray),
           rarg1, rarg2, rax);
+  if (UseMFENCE) {
+    __ mfence();
+  }
 }
 
 void TemplateTable::arraylength() {
@@ -4480,4 +4520,7 @@ void TemplateTable::multianewarray() {
   call_VM(rax, CAST_FROM_FN_PTR(address, InterpreterRuntime::multianewarray), rarg);
   __ load_unsigned_byte(rbx, at_bcp(3));
   __ lea(rsp, Address(rsp, rbx, Interpreter::stackElementScale()));  // get rid of counts
+  if (UseMFENCE) {
+    __ mfence();
+  }
 }

@@ -45,10 +45,17 @@ inline D Atomic::PlatformAdd<4>::fetch_then_add(D volatile* dest, I add_value,
   STATIC_ASSERT(4 == sizeof(I));
   STATIC_ASSERT(4 == sizeof(D));
   D old_value;
-  __asm__ volatile (  "lock xaddl %0,(%2)"
-                    : "=r" (old_value)
-                    : "0" (add_value), "r" (dest)
-                    : "cc", "memory");
+  if (UseMFENCE) {
+    __asm__ volatile (  "mfence; lock xaddl %0,(%2)"
+                      : "=r" (old_value)
+                      : "0" (add_value), "r" (dest)
+                      : "cc", "memory");
+  } else {
+    __asm__ volatile (  "lock xaddl %0,(%2)"
+                      : "=r" (old_value)
+                      : "0" (add_value), "r" (dest)
+                      : "cc", "memory");
+  }
   return old_value;
 }
 
@@ -102,10 +109,17 @@ inline D Atomic::PlatformAdd<8>::fetch_then_add(D volatile* dest, I add_value,
   STATIC_ASSERT(8 == sizeof(I));
   STATIC_ASSERT(8 == sizeof(D));
   D old_value;
-  __asm__ __volatile__ ("lock xaddq %0,(%2)"
-                        : "=r" (old_value)
-                        : "0" (add_value), "r" (dest)
-                        : "cc", "memory");
+  if (UseMFENCE) {
+    __asm__ __volatile__ ("mfence; lock xaddq %0,(%2)"
+                          : "=r" (old_value)
+                          : "0" (add_value), "r" (dest)
+                          : "cc", "memory");
+  } else {
+    __asm__ __volatile__ ("lock xaddq %0,(%2)"
+                          : "=r" (old_value)
+                          : "0" (add_value), "r" (dest)
+                          : "cc", "memory");
+  }
   return old_value;
 }
 

@@ -34,7 +34,10 @@
 
 // A compiler barrier, forcing the C++ compiler to invalidate all memory assumptions
 static inline void compiler_barrier() {
-  __asm__ volatile ("" : : : "memory");
+  if (UseMFENCE)
+    __asm__ volatile ("mfence" : : : "memory");
+  else
+    __asm__ volatile ("" : : : "memory");
 }
 
 inline void OrderAccess::loadload()   { compiler_barrier(); }

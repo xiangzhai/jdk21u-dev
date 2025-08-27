@@ -3725,6 +3725,9 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
           // There is a chance that the checks above (re-reading profiling
           // data from memory) fail if another thread has just set the
           // profiling to this obj's klass
+          if (UseMFENCE) {
+            __ mfence();
+          }
           __ mov(tmp, rscratch1); // get back original value before XOR
           __ xorptr(tmp, mdo_addr);
           __ testptr(tmp, TypeEntries::type_klass_mask);
@@ -3769,6 +3772,9 @@ void LIR_Assembler::emit_profile_type(LIR_OpProfileType* op) {
           __ testptr(mdo_addr, TypeEntries::type_mask);
           __ jcc(Assembler::zero, ok);
           // may have been set by another thread
+          if (UseMFENCE) {
+            __ mfence();
+          }
           __ mov_metadata(tmp, exact_klass->constant_encoding());
           __ xorptr(tmp, mdo_addr);
           __ testptr(tmp, TypeEntries::type_mask);
@@ -4025,25 +4031,40 @@ void LIR_Assembler::membar() {
 
 void LIR_Assembler::membar_acquire() {
   // No x86 machines currently require load fences
+  if (UseMFENCE) { // But LoongArch require
+    __ mfence();
+  }
 }
 
 void LIR_Assembler::membar_release() {
   // No x86 machines currently require store fences
+  if (UseMFENCE) { // But LoongArch require
+    __ mfence();
+  }
 }
 
 void LIR_Assembler::membar_loadload() {
   // no-op
   //__ membar(Assembler::Membar_mask_bits(Assembler::loadload));
+  if (UseMFENCE) { // But LoongArch require
+    __ mfence();
+  }
 }
 
 void LIR_Assembler::membar_storestore() {
   // no-op
   //__ membar(Assembler::Membar_mask_bits(Assembler::storestore));
+  if (UseMFENCE) { // But LoongArch require
+    __ mfence();
+  }
 }
 
 void LIR_Assembler::membar_loadstore() {
   // no-op
   //__ membar(Assembler::Membar_mask_bits(Assembler::loadstore));
+  if (UseMFENCE) { // But LoongArch require
+    __ mfence();
+  }
 }
 
 void LIR_Assembler::membar_storeload() {

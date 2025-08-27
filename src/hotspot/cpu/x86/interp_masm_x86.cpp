@@ -495,6 +495,9 @@ void InterpreterMacroAssembler::get_cache_and_index_and_bytecode_at_bcp(Register
   // We use a 32-bit load here since the layout of 64-bit words on
   // little-endian machines allow us that.
   movl(bytecode, Address(cache, index, Address::times_ptr, ConstantPoolCache::base_offset() + ConstantPoolCacheEntry::indices_offset()));
+  if (UseMFENCE) {
+    mfence();
+  }
   const int shift_count = (1 + byte_no) * BitsPerByte;
   assert((byte_no == TemplateTable::f1_byte && shift_count == ConstantPoolCacheEntry::bytecode_1_shift) ||
          (byte_no == TemplateTable::f2_byte && shift_count == ConstantPoolCacheEntry::bytecode_2_shift),

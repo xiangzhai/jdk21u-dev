@@ -230,6 +230,11 @@ void Assembler::set_attributes(InstructionAttr* attributes) {
 }
 
 void Assembler::membar(Membar_mask_bits order_constraint) {
+  if (UseMFENCE) {
+    mfence();
+    return;
+  }
+
   // We only have to handle StoreLoad
   if (order_constraint & StoreLoad) {
     // All usable chips support "locked" instructions which suffice

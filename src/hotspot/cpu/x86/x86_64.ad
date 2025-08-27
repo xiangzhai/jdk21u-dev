@@ -6846,46 +6846,54 @@ instruct membar_acquire()
 %{
   match(MemBarAcquire);
   match(LoadFence);
-  ins_cost(0);
+  ins_cost(400);
 
-  size(0);
-  format %{ "MEMBAR-acquire ! (empty encoding)" %}
-  ins_encode();
-  ins_pipe(empty);
+  format %{ "MEMBAR-acquire" %}
+  ins_encode %{
+    if (UseMFENCE)
+      __ mfence();
+  %}
+  ins_pipe(pipe_slow);
 %}
 
 instruct membar_acquire_lock()
 %{
   match(MemBarAcquireLock);
-  ins_cost(0);
+  ins_cost(400);
 
-  size(0);
-  format %{ "MEMBAR-acquire (prior CMPXCHG in FastLock so empty encoding)" %}
-  ins_encode();
-  ins_pipe(empty);
+  format %{ "MEMBAR-acquire (prior CMPXCHG in FastLock)" %}
+  ins_encode %{
+    if (UseMFENCE)
+      __ mfence();
+  %}
+  ins_pipe(pipe_slow);
 %}
 
 instruct membar_release()
 %{
   match(MemBarRelease);
   match(StoreFence);
-  ins_cost(0);
+  ins_cost(400);
 
-  size(0);
-  format %{ "MEMBAR-release ! (empty encoding)" %}
-  ins_encode();
-  ins_pipe(empty);
+  format %{ "MEMBAR-release" %}
+  ins_encode %{
+    if (UseMFENCE)
+      __ mfence();
+  %}
+  ins_pipe(pipe_slow);
 %}
 
 instruct membar_release_lock()
 %{
   match(MemBarReleaseLock);
-  ins_cost(0);
+  ins_cost(400);
 
-  size(0);
-  format %{ "MEMBAR-release (a FastUnlock follows so empty encoding)" %}
-  ins_encode();
-  ins_pipe(empty);
+  format %{ "MEMBAR-release (a FastUnlock follows)" %}
+  ins_encode %{
+    if (UseMFENCE)
+      __ mfence();
+  %}
+  ins_pipe(pipe_slow);
 %}
 
 instruct membar_volatile(rFlagsReg cr) %{
@@ -6918,12 +6926,14 @@ instruct unnecessary_membar_volatile()
 instruct membar_storestore() %{
   match(MemBarStoreStore);
   match(StoreStoreFence);
-  ins_cost(0);
+  ins_cost(400);
 
-  size(0);
-  format %{ "MEMBAR-storestore (empty encoding)" %}
-  ins_encode( );
-  ins_pipe(empty);
+  format %{ "MEMBAR-storestore" %}
+  ins_encode %{
+    if (UseMFENCE)
+      __ mfence();
+  %}
+  ins_pipe(pipe_slow);
 %}
 
 //----------Move Instructions--------------------------------------------------

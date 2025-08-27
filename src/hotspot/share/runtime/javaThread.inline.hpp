@@ -143,6 +143,10 @@ inline JavaThreadState JavaThread::thread_state() const    {
   // Threads::create_vm() for size checks.
   return Atomic::load_acquire(&_thread_state);
 #else
+#ifdef X86
+  if (UseMFENCE)
+    return Atomic::load_acquire(&_thread_state);
+#endif
   return Atomic::load(&_thread_state);
 #endif
 }
@@ -155,7 +159,12 @@ inline void JavaThread::set_thread_state(JavaThreadState s) {
   // Threads::create_vm() for size checks.
   Atomic::release_store(&_thread_state, s);
 #else
-  Atomic::store(&_thread_state, s);
+#ifdef X86
+  if (UseMFENCE)
+    Atomic::release_store(&_thread_state, s);
+  else
+#endif
+    Atomic::store(&_thread_state, s);
 #endif
 }
 

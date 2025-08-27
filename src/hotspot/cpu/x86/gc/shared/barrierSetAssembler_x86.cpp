@@ -386,6 +386,9 @@ void BarrierSetAssembler::nmethod_entry_barrier(MacroAssembler* masm, Label* slo
     return;
   }
   Register thread = r15_thread;
+  if (UseMFENCE) {
+    __ mfence();
+  }
   Address disarmed_addr(thread, in_bytes(bs_nm->thread_disarmed_guard_value_offset()));
   // The immediate is the last 4 bytes, so if we align the start of the cmp
   // instruction to 4 bytes, we know that the second half of it is also 4
